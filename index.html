@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>科研云研发费管理系统指南</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #2563eb;
+            --accent: #7c3aed;
+        }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', 'Noto Sans SC', sans-serif;
+            background-color: #ffffff;
+            color: #1a1a1a;
+            overflow-x: hidden;
+        }
+        
+        .mesh-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-color: #ffffff;
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(225,100%,94%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(260,100%,94%,1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(330,100%,94%,1) 0, transparent 50%);
+            pointer-events: none;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.04);
+        }
+        
+        .cool-gradient-text {
+            color: #2563eb;
+            font-weight: 800;
+        }
+        
+        .btn-cool {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3);
+        }
+        
+        .btn-cool:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(37, 99, 235, 0.4);
+        }
+        
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .floating {
+            animation: floating 6s ease-in-out infinite;
+        }
+        
+        nav {
+            position: fixed;
+            top: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 80rem;
+            z-index: 50;
+            border-radius: 9999px;
+            transition: all 0.5s;
+        }
+        
+        nav.scrolled {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            padding: 0.75rem;
+        }
+        
+        nav.default {
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(4px);
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        nav .container {
+            padding: 0 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 100%;
+        }
+        
+        nav .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        nav .brand-icon {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3);
+            color: white;
+            font-size: 0.875rem;
+        }
+        
+        nav .brand-text {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #1e293b;
+            letter-spacing: -0.02em;
+        }
+        
+        nav .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        
+        nav .nav-link {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: #475569;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        nav .nav-link:hover {
+            color: var(--primary);
+        }
+        
+        nav .login-btn {
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.625rem 1.5rem;
+            border-radius: 9999px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        
+        @media (max-width: 1024px) {
+            nav .nav-links {
+                display: none;
+            }
+        }
+        
+        .hero {
+            position: relative;
+            padding-top: 11rem;
+            padding-bottom: 2rem;
+            padding-left: 1rem;
+            padding-right: 1rem;
+            overflow: hidden;
+        }
+        
+        .hero-background-left {
+            position: absolute;
+            top: 1.25rem;
+            left: 25%;
+            width: 16rem;
+            height: 16rem;
+            background: rgb(219, 234, 254);
+            border-radius: 50%;
+            filter: blur(48px);
+            opacity: 0.5;
+            animation: floating 6s ease-in-out infinite;
+        }
+        
+        .hero-background-right {
+            position: absolute;
+            bottom: 2.5rem;
+            right: 25%;
+            width: 20rem;
+            height: 20rem;
+            background: rgb(237, 233, 254);
+            border-radius: 50%;
+            filter: blur(48px);
+            opacity: 0.5;
+            animation: floating 6s ease-in-out infinite;
+            animation-delay: 1.5s;
+        }
+        
+        .hero .container {
+            max-width: 56rem;
+            margin: 0 auto;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .hero .badge {
+            display: inline-block;
+            padding: 0.5rem 1.25rem;
+            margin-bottom: 2rem;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1.5px solid rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.15);
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            line-height: 1.1;
+            font-weight: 900;
+            color: #0f172a;
+            margin-bottom: 2rem;
+            letter-spacing: -0.02em;
+        }
+        
+        @media (min-width: 768px) {
+            .hero h1 {
+                font-size: 4.5rem;
+            }
+        }
+        
+        .hero p {
+            font-size: 1.25rem;
+            color: #64748b;
+            max-width: 32rem;
+            margin: 0 auto 3rem;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+        
+        .hero .buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        @media (min-width: 640px) {
+            .hero .buttons {
+                flex-direction: row;
+            }
+        }
+        
+        .hero .btn {
+            padding: 1rem 2.5rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            font-size: 1.125rem;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .hero .btn-primary {
+            color: white;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .hero .btn-secondary {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            text-decoration: none;
+            backdrop-filter: blur(4px);
+        }
+        
+        .hero .btn-secondary:hover {
+            background: white;
+            border-color: #bfdbfe;
+        }
+        
+        main {
+            max-width: 80rem;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            padding-bottom: 8rem;
+        }
+        
+        .section {
+            scroll-margin-top: 8rem;
+        }
+        
+        .section-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 4rem;
+            text-align: center;
+        }
+        
+        .section-header .divider {
+            width: 3rem;
+            height: 0.25rem;
+            background: linear-gradient(to right, rgb(59, 130, 246), rgb(168, 85, 247));
+            border-radius: 9999px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-header h2 {
+            font-size: 2.25rem;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+        }
+        
+        .section-header .subtitle {
+            color: #94a3b8;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-size: 0.625rem;
+        }
+        
+        .section-content {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 2.5rem;
+            margin-bottom: 4rem;
+        }
+        
+        @media (min-width: 768px) {
+            .section-content {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .section-content {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.04);
+            padding: 1.75rem;
+            border-radius: 2rem;
+            transition: all 0.5s;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+        }
+        
+        .card:hover {
+            transform: translateY(-0.5rem);
+            box-shadow: 0 25px 50px -12px rgba(59, 130, 246, 0.1);
+        }
+        
+        .card .background-icon {
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 1.5rem;
+            opacity: 0.03;
+            transition: opacity 0.3s;
+            font-size: 8rem;
+            color: currentColor;
+        }
+        
+        .card:hover .background-icon {
+            opacity: 0.08;
+        }
+        
+        .card .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+        }
+        
+        .card .icon-wrapper {
+            width: 3.5rem;
+            height: 3.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 1rem;
+            background: white;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border: 1px solid #f1f5f9;
+            transition: transform 0.5s;
+            font-size: 1.5rem;
+        }
+        
+        .card:hover .icon-wrapper {
+            transform: scale(1.1);
+        }
+        
+        .card .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            background: rgb(59, 130, 246);
+            color: white;
+            font-size: 0.625rem;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        
+        .card .content {
+            flex: 1;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.75rem;
+        }
+        
+        .card:hover h3 {
+            color: var(--primary);
+        }
+        
+        .card p {
+            font-size: 0.875rem;
+            color: #64748b;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+        
+        .card .footer {
+            margin-top: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary);
+            font-size: 0.875rem;
+            font-weight: 700;
+            transition: transform 0.3s;
+        }
+        
+        .card:hover .footer {
+            transform: translateX(0.25rem);
+        }
+        
+        .tips-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.04);
+            padding: 2.5rem;
+            border-radius: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            margin-top: 4rem;
+            border: 1px solid rgb(219, 234, 254);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tips-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 16rem;
+            height: 16rem;
+            background: rgb(219, 234, 254);
+            border-radius: 50%;
+            filter: blur(48px);
+            opacity: 0.3;
+            transform: translateY(-50%) translateX(50%);
+        }
+        
+        @media (min-width: 768px) {
+            .tips-card {
+                padding: 5rem;
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                gap: 2.5rem;
+            }
+        }
+        
+        .tips-card .icon-wrapper {
+            width: 5rem;
+            height: 5rem;
+            flex-shrink: 0;
+            border-radius: 1.5rem;
+            background: rgb(37, 99, 235);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 25px 50px -12px rgba(59, 130, 246, 0.3);
+            font-size: 1.875rem;
+        }
+        
+        @media (max-width: 768px) {
+            .tips-card .icon-wrapper {
+                width: 3.5rem;
+                height: 3.5rem;
+                border-radius: 1rem;
+                font-size: 1.25rem;
+            }
+        }
+        
+        .tips-card .content {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        
+        @media (min-width: 768px) {
+            .tips-card .content {
+                text-align: left;
+            }
+        }
+        
+        .tips-card h4 {
+            font-weight: 900;
+            font-size: 1.25rem;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+        
+        .tips-card p {
+            color: #64748b;
+            font-weight: 500;
+            line-height: 1.5;
+            max-width: 28rem;
+        }
+        
+        .tips-card .link-btn {
+            white-space: nowrap;
+            padding: 1rem 2rem;
+            border-radius: 0.75rem;
+            background: white;
+            border: 1px solid #e2e8f0;
+            color: var(--primary);
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s;
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.05);
+        }
+        
+        .tips-card .link-btn:hover {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 15px 40px rgba(37, 99, 235, 0.3);
+        }
+        
+        .registration-section {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.04);
+            padding: 3rem;
+            border-radius: 3rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        @media (min-width: 768px) {
+            .registration-section {
+                padding: 5rem;
+            }
+        }
+        
+        .registration-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 16rem;
+            height: 16rem;
+            background: rgb(219, 234, 254);
+            border-radius: 50%;
+            filter: blur(48px);
+            opacity: 0.3;
+            transform: translateY(-50%) translateX(50%);
+        }
+        
+        .registration-section h2 {
+            font-size: 2.25rem;
+            font-weight: 900;
+            color: #0f172a;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .registration-section > p {
+            color: #64748b;
+            margin-bottom: 4rem;
+            max-width: 28rem;
+            margin-left: auto;
+            margin-right: auto;
+            font-weight: 500;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 3rem;
+            margin-bottom: 5rem;
+            position: relative;
+            z-index: 10;
+        }
+        
+        @media (min-width: 768px) {
+            .steps {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+        
+        .step-item {
+            position: relative;
+        }
+        
+        .step-item .step-icon {
+            width: 5rem;
+            height: 5rem;
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary);
+            border: 1px solid #f1f5f9;
+            transition: transform 0.3s;
+        }
+        
+        .step-item:hover .step-icon {
+            transform: scale(1.1);
+        }
+        
+        .step-item .step-number {
+            color: #cbd5e1;
+            font-weight: 900;
+            font-size: 2rem;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%) translateY(-1rem);
+            opacity: 0.5;
+        }
+        
+        .step-item h3 {
+            font-size: 1.125rem;
+            font-weight: 900;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+        
+        .step-item p {
+            font-size: 0.875rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+        
+        .registration-section .cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1.25rem 2.5rem;
+            border-radius: 0.75rem;
+            color: white;
+            font-weight: 900;
+            text-decoration: none;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 10;
+        }
+        
+        footer {
+            padding: 5rem 0;
+            background: rgba(255, 255, 255, 0.5);
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        footer .container {
+            max-width: 80rem;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2.5rem;
+        }
+        
+        @media (min-width: 768px) {
+            footer .container {
+                flex-direction: row;
+            }
+        }
+        
+        footer .brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        @media (min-width: 768px) {
+            footer .brand {
+                align-items: flex-start;
+            }
+        }
+        
+        footer .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        
+        footer .brand-icon {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.875rem;
+        }
+        
+        footer .brand-text {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #0f172a;
+        }
+        
+        footer .brand-tagline {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 500;
+            font-style: italic;
+        }
+        
+        footer .service-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        footer .service-label {
+            color: #94a3b8;
+            font-size: 0.625rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.75rem;
+        }
+        
+        footer .phone {
+            font-size: 1.875rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+            text-decoration: none;
+        }
+        
+        footer .legal {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 700;
+        }
+        
+        @media (min-width: 768px) {
+            footer .legal {
+                align-items: flex-end;
+            }
+        }
+        
+        footer .legal a {
+            color: #94a3b8;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        footer .legal a:hover {
+            color: var(--primary);
+        }
+        
+        .floating-contact {
+            position: fixed;
+            bottom: 2.5rem;
+            right: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            z-index: 50;
+        }
+        
+        .floating-contact a,
+        .floating-contact button {
+            width: 4rem;
+            height: 4rem;
+            border-radius: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.25rem;
+        }
+        
+        .floating-contact .contact-btn {
+            color: white;
+        }
+        
+        .floating-contact .scroll-btn {
+            background: white;
+            border: 1px solid #e2e8f0;
+            color: #94a3b8;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transform: translateY(2.5rem);
+            pointer-events: none;
+            transition: all 0.3s;
+        }
+        
+        .floating-contact.show-scroll .scroll-btn {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+        
+        .floating-contact .scroll-btn:hover {
+            background: #f1f5f9;
+        }
+        
+        .color-red { color: rgb(248, 113, 113); }
+        .color-emerald { color: rgb(52, 211, 153); }
+        .color-blue { color: rgb(59, 130, 246); }
+        .color-amber { color: rgb(217, 119, 6); }
+        .color-cyan { color: rgb(34, 211, 238); }
+        .color-rose { color: rgb(244, 63, 94); }
+        .color-indigo { color: rgb(79, 70, 229); }
+        .color-sky { color: rgb(14, 165, 233); }
+        .color-purple { color: rgb(147, 51, 234); }
+        .color-teal { color: rgb(20, 184, 166); }
+        .color-pink { color: rgb(236, 72, 153); }
+        .color-orange { color: rgb(249, 115, 22); }
+        
+        html { 
+            scroll-behavior: smooth; 
+        }
+    </style>
+</head>
+<body>
+    <div class="mesh-bg"></div>
+    
+    <!-- Navigation -->
+    <nav id="navbar" class="default">
+        <div class="container">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fas fa-cloud-check"></i>
+                </div>
+                <span class="brand-text">科研云</span>
+            </div>
+            
+            <div class="nav-links">
+                <a href="#product-info" class="nav-link">产品资料</a>
+                <a href="#operation-guide" class="nav-link">操作指南</a>
+                <a href="#policy-docs" class="nav-link">政策文件</a>
+            </div>
+            
+            <a href="https://kyy.rndcloud.cn" target="_blank" class="login-btn btn-cool">注册/登录系统</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-background-left"></div>
+        <div class="hero-background-right"></div>
+        
+        <div class="container">
+            <div class="badge cool-gradient-text">权威 · 专业 · 数字化研发</div>
+            
+            <h1>科研云研发费管理系统指南</h1>
+            
+            <p>通过数字化闭环管理，确保企业研发加计扣除与高新认定的合规性，大幅提升政策红利转化效率。</p>
+            
+            <div class="buttons">
+                <a href="#operation-guide" class="btn btn-primary btn-cool">
+                    立即启用指南 <i class="fas fa-rocket"></i>
+                </a>
+                <a href="#product-info" class="btn btn-secondary">了解系统详情</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Registration Section -->
+        <section id="registration" class="section">
+            <div class="registration-section">
+                <h2>极简入驻流程</h2>
+                <p>只需三个步骤，开启您的企业数字化研发合规管理之旅。</p>
+                
+                <div class="steps">
+                    <div class="step-item">
+                        <div class="step-number">01</div>
+                        <div class="step-icon">
+                            <i class="fas fa-pencil-ruler"></i>
+                        </div>
+                        <h3>在线申请</h3>
+                        <p>企业管理员手机号注册</p>
+                    </div>
+                    
+                    <div class="step-item">
+                        <div class="step-number">02</div>
+                        <div class="step-icon">
+                            <i class="fas fa-microchip"></i>
+                        </div>
+                        <h3>极速核验</h3>
+                        <p>系统自动审核企业资质</p>
+                    </div>
+                    
+                    <div class="step-item">
+                        <div class="step-number">03</div>
+                        <div class="step-icon">
+                            <i class="fas fa-rocket"></i>
+                        </div>
+                        <h3>激活试用</h3>
+                        <p><a href="https://work.weixin.qq.com/gm/ac8e5149d859665aea63b4d1823bd723" target="_blank" style="color: #2563eb; text-decoration: none;">加入客服群</a>开启体验</p>
+                    </div>
+                </div>
+                
+                <a href="https://kyy.rndcloud.cn/admin/register" target="_blank" class="cta-btn btn-cool">
+                    立即注册账户 <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- Product Info Section -->
+        <section id="product-info" class="section">
+            <div class="section-header">
+                <div class="divider"></div>
+                <h2>产品介绍</h2>
+                <div class="subtitle">Product Introduction</div>
+            </div>
+            
+            <div class="section-content">
+                <a href="https://drive.weixin.qq.com/s?k=AGIAGQdFAAkwdGjiLt" target="_blank" class="card">
+                    <i class="fas fa-file-pdf background-icon"></i>
+                    <div class="header">
+                        <div class="icon-wrapper color-red">
+                            <i class="fas fa-file-pdf"></i>
+                        </div>
+                    </div>
+                    <div class="content">
+                        <h3>软件简介</h3>
+                        <p>产品、功能、价值简介</p>
+                    </div>
+                    <div class="footer">
+                        <span>立即查看</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+                
+                <a href="https://drive.weixin.qq.com/s?k=AGIAGQdFAAkzLuKsmW" target="_blank" class="card">
+                    <i class="fas fa-book background-icon"></i>
+                    <div class="header">
+                        <div class="icon-wrapper color-emerald">
+                            <i class="fas fa-book"></i>
+                        </div>
+                    </div>
+                    <div class="content">
+                        <h3>产品手册</h3>
+                        <p>图文并茂的产品手册</p>
+                    </div>
+                    <div class="footer">
+                        <span>立即查看</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+                
+                <a href="https://drive.weixin.qq.com/s?k=AGIAGQdFAAkwyGDo0R" target="_blank" class="card">
+                    <i class="fas fa-microchip background-icon"></i>
+                    <div class="header">
+                        <div class="icon-wrapper color-blue">
+                            <i class="fas fa-microchip"></i>
+                        </div>
+                    </div>
+                    <div class="content">
+                        <h3>系统介绍</h3>
+                        <p>系统功能模块详解</p>
+                    </div>
+                    <div class="footer">
+                        <span>立即查看</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+                
+                <a href="https://drive.weixin.qq.com/s?k=AGIAGQdFAAkbQz0THc" target="_blank" class="card">
+                    <i class="fas fa-lightbulb background-icon"></i>
+                    <div class="header">
+                        <div class="icon-wrapper color-amber">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                    </div>
+                    <div class="content">
+                        <h3>解决方案</h3>
+                        <p>研发费规范化提升解决方案</p>
+                    </div>
+                    <div class="footer">
+                        <span>立即查看</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+                
+                <a href="https://drive.weixin.qq.com/s?k=AGIAGQdFAAk7t47qfF" target="_blank" class="card">
+                    <i class="fas fa-file-invoice-dollar background-icon"></i>
+                    <div class="header">
+                        <div class="icon-wrapper color-cyan">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                        </div>
+                    </div>
+                    <div class="content">
+                        <h3>报价表</h3>
+                        <p>系统价格及服务明细</p>
+                    </div>
+                    <div class="footer">
+                        <span>立即查看</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+                
+                <a href="https://lteiyc.vnet.weizan.cn/live/page/386793067" target="_blank" class="card">
+                    <i class="fas fa-play-circle background-icon"></i>
+                    <div class="header">
+                        <div class="icon-wrapper color-rose">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <div class="badge">推荐</div>
+                    </div>
+                    <div class="content">
+                        <h3>介绍视频</h3>
+                        <p>产品设计原理和应用价值</p>
+                    </div>
+                    <div class="footer">
+                        <span>立即查看</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+            </div>
+            
+            <div class="tips-card">
+                <div class="icon-wrapper">
+                    <i class="fas fa-sparkles"></i>
+                </div>
+                <div class="content">
+                    <h4>系统应用建议</h4>
+                    <p>建议您马上观看<a href="https://lteiyc.vnet.weizan.cn/live/page/386793067" target="_blank" style="color: #2563eb; text-decoration: none;">【介绍视频】</a>，快速了解科研云的产品设计原理和应用价值，判断其是否契合您企业的研发费用管理需求。</p>
+                </div>
+                <a href="https://lteiyc.vnet.weizan.cn/live/page/386793067" target="_blank" class="link-btn">观看视频</a>
+            </div>
+        </section>
+
+        <!-- Operation Guide Section -->
+        <section id="operation-guide" class="section">
+            <div class="section-header">
+                <div class="divider"></div>
+                <h2>操作指南</h2>
+                <div class="subtitle">Professional R&D Assets</div>
+            </div>
+            
+            <div class="section-content">
+                <a href="https://kyy.rndcloud.cn" target="_blank" class="card">
+                    <i class="fas fa-globe background-icon"></i>
+                    <div class="header">
+                        <div class="icon-wrapper color-indigo">
+                            <i class="fas fa-globe"></i>
+                        </div>
+                    </div>
+                    <div class="content">
+                        <h3>系统登录</h3>
+                        <p>https://kyy.rndcloud.cn</p>
+                    </div>
+                    <div class="footer">
+                        <span>立即查看</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+                
+                <a href="https://drive.weixin.qq.com/s?k=AGIAGQdFAAkP3hm7wL" target="_blank" class="card">
+                    <i class="fas fa-file-archive background-icon"></i>
+                    <div class="header">
+                        <div class="icon-wrapper color-sky">
+                            <i class="fas fa-file-archive"></i>
+                        </div>
+                    </div>
+                    <div class="content">
+                        <h3>导入模板</h3>
+                        <p>数据批量导入模板.rar</p>
+                    </div>
+                    <div class="footer">
+                        <span>立即查看</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+                
+                <a href="https://meeting.tencent.com/cw/l7dPga9Kaf" target="_blank" class="card">
+                    <i class="fas fa-video background-icon"></i>
+                    <div class="header">
+                        <div class="icon-wrapper color-purple">
+                            <i class="fas fa-video"></i>
+                        </div>
+                    </div>
+                    <div class="content">
+                        <h3>操作培训</h3>
+                        <p>2024年11月09日录像</p>
+                    </div>
+                    <div class="footer">
+                        <span>立即查看</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+                
+                <a href="https://drive.weixin.qq.com/s?k=AGIAGQdFAAkRf1p0bB" target="_blank" class="card">
+                    <i class="fas fa-info-circle background-icon"></i>
+                    <div class="header">
+                        <div class="icon-wrapper color-teal">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                    </div>
+                    <div class="content">
+                        <h3>用户手册</h3>
+                        <p>系统详细操作指南</p>
+                    </div>
+                    <div class="footer">
+                        <span>立即查看</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+                
+                <a href="https://work.weixin.qq.com/gm/ac8e5149d859665aea63b4d1823bd723" target="_blank" class="card">
+                    <i class="fas fa-users background-icon"></i>
+                    <div class="header">
+                        <div class="icon-wrapper color-pink">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                    <div class="content">
+                        <h3>客服群</h3>
+                        <p>扫码加入咨询群</p>
+                    </div>
+                    <div class="footer">
+                        <span>立即查看</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+            </div>
+            
+            <div class="tips-card">
+                <div class="icon-wrapper">
+                    <i class="fas fa-sparkles"></i>
+                </div>
+                <div class="content">
+                    <h4>系统应用建议</h4>
+                    <p>请先下载导入模板，再跟着操作培训学习系统操作，遇到问题可查询用户手册或加入客服群咨询。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Policy Docs Section -->
+        <section id="policy-docs" class="section">
+            <div class="section-header">
+                <div class="divider"></div>
+                <h2>政策文件</h2>
+                <div class="subtitle">Professional R&D Assets</div>
+            </div>
+            
+            <div class="section-content">
+                <a href="https://drive.weixin.qq.com/s?k=AGIAGQdFAAkx6APd1Q" target="_blank" class="card">
+                    <i class="fas fa-file-shield background-icon"></i>
+                    <div class="header">
+                        <div class="icon-wrapper color-red">
+                            <i class="fas fa-file-shield"></i>
+                        </div>
+                    </div>
+                    <div class="content">
+                        <h3>研发费指引2.0版</h3>
+                        <p>科技部、税务总局联合发布</p>
+                    </div>
+                    <div class="footer">
+                        <span>立即查看</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+                
+                <a href="https://drive.weixin.qq.com/s?k=AGIAGQdFAAkfv0anDY" target="_blank" class="card">
+                    <i class="fas fa-balance-scale background-icon"></i>
+                    <div class="header">
+                        <div class="icon-wrapper color-indigo">
+                            <i class="fas fa-balance-scale"></i>
+                        </div>
+                    </div>
+                    <div class="content">
+                        <h3>高企认定办法</h3>
+                        <p>国科发火〔2016〕32号</p>
+                    </div>
+                    <div class="footer">
+                        <span>立即查看</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+                
+                <a href="https://drive.weixin.qq.com/s?k=AGIAGQdFAAkpIC2uNb" target="_blank" class="card">
+                    <i class="fas fa-map-signs background-icon"></i>
+                    <div class="header">
+                        <div class="icon-wrapper color-purple">
+                            <i class="fas fa-map-signs"></i>
+                        </div>
+                    </div>
+                    <div class="content">
+                        <h3>高企工作指引</h3>
+                        <p>国科发火〔2016〕195号</p>
+                    </div>
+                    <div class="footer">
+                        <span>立即查看</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="brand">
+                <div class="brand-header">
+                    <div class="brand-icon">
+                        <i class="fas fa-cloud-check"></i>
+                    </div>
+                    <span class="brand-text">科研云</span>
+                </div>
+                <p class="brand-tagline">Empowering R&D Innovation through Data.</p>
+            </div>
+            
+            <div class="service-info">
+                <div class="service-label">客服热线</div>
+                <a href="tel:17352856157" class="phone">17352856157</a>
+            </div>
+            
+            <div class="legal">
+                <p>© 2022 湖南科研云信息科技有限公司</p>
+                <a href="https://beian.miit.gov.cn" target="_blank">湘ICP备2022008149号-1</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Contact -->
+    <div class="floating-contact" id="floatingContact">
+        <button 
+            class="scroll-btn"
+            id="scrollToTop"
+            title="回到顶部"
+        >
+            <i class="fas fa-arrow-up"></i>
+        </button>
+    </div>
+
+    <script>
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        const floatingContact = document.getElementById('floatingContact');
+        const scrollBtn = document.getElementById('scrollToTop');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+                navbar.classList.remove('default');
+                floatingContact.classList.add('show-scroll');
+            } else {
+                navbar.classList.remove('scrolled');
+                navbar.classList.add('default');
+                floatingContact.classList.remove('show-scroll');
+            }
+        });
+
+        // Scroll to top button
+        scrollBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Close navbar on link click (mobile)
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                // Navbar will naturally close due to no hamburger menu
+            });
+        });
+    </script>
+</body>
+</html>
